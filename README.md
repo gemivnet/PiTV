@@ -1,11 +1,26 @@
 # PiTV
 
-Raspberry Pi Zero-based media player that plays random video files fullscreen on a small DPI display with Bluetooth audio output.
+Raspberry Pi Zero-based media player in a 3D-printed miniature TV that plays classic TV shows on loop with Bluetooth audio.
+
+Supports two modes:
+- **VLC mode** - plays local video files from `~/Videos/`
+- **Jellyfin mode** - streams random episodes from a Jellyfin server
 
 ## Architecture
 
 ```
-Videos/ --> VLC (fullscreen, random, loop)
+~/.pitv.conf (MODE=VLC or JELLYFIN)
+        |
+        v
+    pitv.sh (launcher)
+       / \
+      /   \
+vlc.sh   jellyfin.sh
+  |           |
+  |     Jellyfin API --> playlist of stream URLs
+  |           |
+  v           v
+      cvlc (fullscreen, random, loop)
               |
               v
          PulseAudio null-sink (vlc_output)
@@ -26,10 +41,14 @@ Videos/ --> VLC (fullscreen, random, loop)
 - Rotation service: [`systemd/user/rotate-display.service`](systemd/user/rotate-display.service)
 
 ### Video Playback
-- **VLC** runs as a system service, playing all files in `~/Videos/` randomly in a loop
+- **VLC mode**: plays all files in `~/Videos/` randomly in a loop
+- **Jellyfin mode**: queries a Jellyfin server for episodes from shows listed in `~/shows.txt`, builds a streaming playlist, and plays randomly in a loop
 - Auto-restarts on crash (handles bluetooth disconnections gracefully)
-- Script: [`home/vlc.sh`](home/vlc.sh)
-- Service: [`systemd/system/vlc.service`](systemd/system/vlc.service)
+- Config: [`home/.pitv.conf`](home/.pitv.conf)
+- Launcher: [`home/pitv.sh`](home/pitv.sh)
+- VLC script: [`home/vlc.sh`](home/vlc.sh)
+- Jellyfin script: [`home/jellyfin.sh`](home/jellyfin.sh)
+- Show list: [`home/shows.txt`](home/shows.txt)
 
 ### Bluetooth Audio
 The audio pipeline uses PulseAudio to route VLC audio to a Bluetooth speaker:
@@ -47,7 +66,7 @@ Key configs:
 
 ### 1. Install dependencies
 ```bash
-sudo apt install vlc pulseaudio pulseaudio-module-bluetooth bluez
+sudo apt install vlc pulseaudio pulseaudio-module-bluetooth bluez curl jq
 ```
 
 ### 2. Deploy configs
@@ -55,8 +74,9 @@ sudo apt install vlc pulseaudio pulseaudio-module-bluetooth bluez
 # Boot config (requires reboot)
 sudo cp boot/config.txt /boot/firmware/config.txt
 
-# VLC player
-cp home/vlc.sh ~/vlc.sh && chmod +x ~/vlc.sh
+# PiTV scripts
+cp home/pitv.sh home/vlc.sh home/jellyfin.sh ~/ && chmod +x ~/pitv.sh ~/vlc.sh ~/jellyfin.sh
+cp home/.pitv.conf home/shows.txt ~/
 
 # System service - edit BT_MAC_ADDR to your bluetooth device MAC (underscores, not colons)
 sudo cp systemd/system/vlc.service /etc/systemd/system/vlc.service
@@ -86,10 +106,30 @@ bluetoothctl
 > connect XX:XX:XX:XX:XX:XX
 ```
 
-### 4. Add videos
+### 4. Configure mode
+
+Edit `~/.pitv.conf`:
+```bash
+# For local files:
+MODE=VLC
+
+# For Jellyfin streaming:
+MODE=JELLYFIN
+JELLYFIN_URL=https://jellyfin.server.home
+JELLYFIN_API_KEY=your-api-key-here
+```
+
+For Jellyfin mode, add shows to `~/shows.txt` (one per line):
+```
+Friends
+IT Crowd
+Home Improvement
+```
+
+### 5. Add videos (VLC mode only)
 Place video files in `~/Videos/` (subdirectories supported).
 
-### 5. Start
+### 6. Start
 ```bash
 sudo systemctl start vlc.service
 ```
