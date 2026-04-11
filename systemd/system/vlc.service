@@ -1,0 +1,23 @@
+[Unit]
+Description=VLC Random Media Player
+After=network.target sound.target pulseaudio.service
+Wants=sound.target pulseaudio.service
+
+[Service]
+Type=simple
+User=PITV_USER
+Group=PITV_USER
+Environment=DISPLAY=:0
+Environment=PULSE_SERVER=unix:/run/user/1000/pulse/native
+Environment=PULSE_RUNTIME_PATH=/run/user/1000/pulse
+ExecStartPre=/bin/sleep 5
+ExecStartPre=/usr/bin/pactl load-module module-null-sink sink_name=vlc_output
+ExecStartPre=/usr/bin/pactl load-module module-combine-sink sink_name=vlc_bt slaves=vlc_output,bluez_output.BT_MAC_ADDR.1
+ExecStart=/home/PITV_USER/vlc.sh
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/vlc_player.log
+StandardError=append:/var/log/vlc_player.log
+
+[Install]
+WantedBy=multi-user.target

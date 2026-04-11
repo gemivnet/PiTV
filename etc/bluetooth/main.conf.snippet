@@ -1,0 +1,12 @@
+# PiTV Bluetooth configuration overrides
+# Apply these changes to /etc/bluetooth/main.conf [Policy] section
+#
+# Bluetooth auto-reconnect is handled by PulseAudio module-bluetooth-discover.
+# ReconnectAttempts=0 prevents BlueZ from fighting with PulseAudio over reconnection.
+# AutoEnable=true ensures the adapter powers on at boot so the BT speaker can
+# auto-connect when it powers on.
+
+[Policy]
+ReconnectAttempts=0
+ReconnectIntervals=10
+AutoEnable=true

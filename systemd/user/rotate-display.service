@@ -1,0 +1,12 @@
+[Unit]
+Description=Rotate DPI Display
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+Environment=DISPLAY=:0
+ExecStart=/usr/bin/wlr-randr --output DPI-1 --transform 270
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical-session.target
