@@ -44,11 +44,11 @@ vlc.sh   jellyfin.sh
 - **VLC mode**: plays all files in `~/Videos/` randomly in a loop
 - **Jellyfin mode**: queries a Jellyfin server for episodes from shows listed in `~/shows.txt`, builds a streaming playlist, and plays randomly in a loop
 - Auto-restarts on crash (handles bluetooth disconnections gracefully)
-- Config: [`home/.pitv.conf`](home/.pitv.conf)
+- Config template: [`home/.pitv.conf.example`](home/.pitv.conf.example) (copied to `~/.pitv.conf`)
 - Launcher: [`home/pitv.sh`](home/pitv.sh)
 - VLC script: [`home/vlc.sh`](home/vlc.sh)
 - Jellyfin script: [`home/jellyfin.sh`](home/jellyfin.sh)
-- Show list: [`home/shows.txt`](home/shows.txt)
+- Show list template: [`home/shows.txt.example`](home/shows.txt.example) (copied to `~/shows.txt`)
 
 ### Bluetooth Audio
 The audio pipeline uses PulseAudio to route VLC audio to a Bluetooth speaker:
@@ -76,10 +76,20 @@ sudo cp boot/config.txt /boot/firmware/config.txt
 
 # PiTV scripts
 cp home/pitv.sh home/vlc.sh home/jellyfin.sh ~/ && chmod +x ~/pitv.sh ~/vlc.sh ~/jellyfin.sh
-cp home/.pitv.conf home/shows.txt ~/
 
-# System service - edit BT_MAC_ADDR to your bluetooth device MAC (underscores, not colons)
-sudo cp systemd/system/vlc.service /etc/systemd/system/vlc.service
+# Config templates — copy, then edit (these hold your mode, Jellyfin URL/API key, and show list).
+# The real ~/.pitv.conf and ~/shows.txt are gitignored, so only the .example files ship in the repo.
+cp home/.pitv.conf.example ~/.pitv.conf
+cp home/shows.txt.example ~/shows.txt
+
+# System service. The template uses two placeholders you must fill in:
+#   PITV_USER    -> the Linux user PiTV runs as
+#   BT_MAC_ADDR  -> your Bluetooth speaker MAC, underscores not colons (e.g. AA_BB_CC_DD_EE_FF)
+# The sed below auto-fills PITV_USER with the current user; you still set the MAC.
+# (The unit also assumes that user's UID is 1000 — the Raspberry Pi OS default. If yours
+#  differs, also update the two /run/user/1000 paths in the installed file.)
+sed "s/PITV_USER/$USER/g" systemd/system/vlc.service | sudo tee /etc/systemd/system/vlc.service >/dev/null
+sudo sed -i 's/BT_MAC_ADDR/AA_BB_CC_DD_EE_FF/' /etc/systemd/system/vlc.service   # <-- set your speaker's MAC
 sudo systemctl daemon-reload
 sudo systemctl enable vlc.service
 
@@ -133,3 +143,7 @@ Place video files in `~/Videos/` (subdirectories supported).
 ```bash
 sudo systemctl start vlc.service
 ```
+
+## License
+
+[MIT](LICENSE)

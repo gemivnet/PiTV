@@ -1,0 +1,14 @@
+# PiTV configuration — copy to ~/.pitv.conf and edit:
+#   cp home/.pitv.conf.example ~/.pitv.conf
+#
+# MODE selects the playback source:
+#   VLC      — play local video files from ~/Videos/
+#   JELLYFIN — stream random episodes from a Jellyfin server (see shows.txt)
+MODE=VLC
+
+# --- Jellyfin mode only (ignored when MODE=VLC) ---
+# Base URL of your Jellyfin server, no trailing slash:
+#JELLYFIN_URL=https://jellyfin.example.home
+# Jellyfin API key (Dashboard → API Keys). Keep this private — it is
+# embedded in the generated stream URLs in ~/playlist.m3u:
+#JELLYFIN_API_KEY=replace-with-your-api-key
