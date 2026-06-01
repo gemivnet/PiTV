@@ -1,0 +1,8 @@
+# PiTV Jellyfin show list — copy to ~/shows.txt and edit:
+#   cp home/shows.txt.example ~/shows.txt
+#
+# One series name per line, matched against your Jellyfin library by search.
+# Lines starting with # and blank lines are ignored.
+Friends
+IT Crowd
+Home Improvement
