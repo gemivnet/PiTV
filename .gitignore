@@ -1,3 +1,6 @@
 /home/shows.txt
 /home/playlist.m3u
 /home/.pitv.conf
+/home/vlc_player.log
+.DS_Store
+*.swp

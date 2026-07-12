@@ -2,7 +2,6 @@
 LOG_FILE="$HOME/vlc_player.log"
 
 find "$HOME/Videos" -type f > "$HOME/playlist.m3u"
-count=$(wc -l < "$HOME/playlist.m3u")
 
 exec cvlc \
     --no-video-title-show \
