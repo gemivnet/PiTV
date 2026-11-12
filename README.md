@@ -125,7 +125,7 @@ MODE=VLC
 
 # For Jellyfin streaming:
 MODE=JELLYFIN
-JELLYFIN_URL=https://jellyfin.server.home
+JELLYFIN_URL=https://jellyfin.hardingave.com
 JELLYFIN_API_KEY=your-api-key-here
 ```
 
