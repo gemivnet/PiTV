@@ -12,7 +12,7 @@ Environment=PULSE_SERVER=unix:/run/user/1000/pulse/native
 Environment=PULSE_RUNTIME_PATH=/run/user/1000/pulse
 ExecStartPre=/bin/sleep 5
 ExecStartPre=/usr/bin/pactl load-module module-null-sink sink_name=vlc_output
-ExecStartPre=/usr/bin/pactl load-module module-combine-sink sink_name=vlc_bt slaves=vlc_output,bluez_output.BT_MAC_ADDR.1
+ExecStartPre=-/usr/bin/pactl load-module module-combine-sink sink_name=vlc_bt slaves=vlc_output,bluez_output.BT_MAC_ADDR.1
 ExecStart=/home/PITV_USER/pitv.sh
 Restart=always
 RestartSec=10

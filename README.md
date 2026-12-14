@@ -43,7 +43,9 @@ vlc.sh   jellyfin.sh
 ### Video Playback
 - **VLC mode**: plays all files in `~/Videos/` randomly in a loop
 - **Jellyfin mode**: queries a Jellyfin server for episodes from shows listed in `~/shows.txt`, builds a streaming playlist, and plays randomly in a loop
+  - Each stream asks Jellyfin for a 480x320 H.264/AAC transcode at about 1 Mbit/s (the screen's own size, and a fraction of the original files' bitrate over the Pi Zero's 2.4 GHz Wi-Fi), and the playlist is shuffled once at build time so every start begins on a different show
 - Auto-restarts on crash (handles bluetooth disconnections gracefully)
+- Starts without the Bluetooth speaker: the combine-sink step is allowed to fail (`ExecStartPre=-...`), so video still plays when the speaker is off
 - Config template: [`home/.pitv.conf.example`](home/.pitv.conf.example) (copied to `~/.pitv.conf`)
 - Launcher: [`home/pitv.sh`](home/pitv.sh)
 - VLC script: [`home/vlc.sh`](home/vlc.sh)

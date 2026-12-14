@@ -53,15 +53,18 @@ for show in "${SHOWS[@]}"; do
     count=0
     while IFS= read -r ep_id; do
         [ -z "$ep_id" ] && continue
-        echo "${API}/Videos/${ep_id}/stream?static=true&api_key=${JELLYFIN_API_KEY}" >> "$PLAYLIST"
+        echo "${API}/Videos/${ep_id}/stream.mp4?VideoCodec=h264&MaxWidth=480&MaxHeight=320&VideoBitRate=1000000&AudioCodec=aac&AudioBitRate=128000&api_key=${JELLYFIN_API_KEY}" >> "$PLAYLIST"
         count=$((count + 1))
     done <<< "$episode_ids"
 
     echo "  Found $count episodes for: $show_trimmed" >> "$LOG_FILE"
 done
 
+# Shuffle the playlist so we don't always start with the same show
+sort -R "$PLAYLIST" -o "$PLAYLIST"
+
 total=$(wc -l < "$PLAYLIST")
-echo "Playlist built: $total total episodes" >> "$LOG_FILE"
+echo "Playlist built: $total total episodes (shuffled)" >> "$LOG_FILE"
 
 if [ "$total" -eq 0 ]; then
     echo "ERROR: No episodes found for any shows" >> "$LOG_FILE"
@@ -78,4 +81,5 @@ exec cvlc \
     --no-video-deco \
     --video-on-top \
     --vout=x11 \
+    --aspect-ratio 3:2 \
     "$PLAYLIST" 2>> "$LOG_FILE"
