@@ -59,6 +59,10 @@ The audio pipeline uses PulseAudio to route VLC audio to a Bluetooth speaker:
 2. **Combine sink** (`vlc_bt`) - merges the null sink with the Bluetooth output device
 3. **Bluetooth auto-connect** - PulseAudio's `module-bluetooth-discover` detects when the paired BT speaker powers on and connects automatically
 
+On Raspberry Pi OS Bookworm the PulseAudio server is PipeWire's (`pactl info` says "PulseAudio (on PipeWire ...)"), which
+the `bluez_output.` sink name in `vlc.service` relies on. PipeWire does not read `/etc/pulse/default.pa` or `daemon.conf`:
+those two files matter only on a system that runs PulseAudio itself, where the sink is called `bluez_sink.<MAC>.a2dp_sink`.
+
 Key configs:
 - [`etc/pulse/default.pa`](etc/pulse/default.pa) - PulseAudio with bluetooth modules, `tsched=0`, `autodetect_mtu=yes`
 - [`etc/pulse/daemon.conf.snippet`](etc/pulse/daemon.conf.snippet) - Lower fragment size for BT audio latency
