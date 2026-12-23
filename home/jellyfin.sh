@@ -34,7 +34,9 @@ fi
 > "$PLAYLIST"
 
 for show in "${SHOWS[@]}"; do
-    show_trimmed="$(echo "$show" | xargs)"
+    # Trim in the shell: xargs stops on a quote ("Grey's Anatomy"), and set -e then ended the script.
+    show_trimmed="${show#"${show%%[![:space:]]*}"}"
+    show_trimmed="${show_trimmed%"${show_trimmed##*[![:space:]]}"}"
     echo "Looking up: $show_trimmed" >> "$LOG_FILE"
 
     # Search for the series by name
